@@ -15,7 +15,7 @@
     "ubc-genai-toolkit-rag": "file:..",
     "ubc-genai-toolkit-core": "^0.1.0",
     "ubc-genai-toolkit-llm": "^0.1.0",
-    "ubc-genai-toolkit-embeddings": "^0.1.0",
+    "ubc-genai-toolkit-embeddings": "^0.1.2",
     "ubc-genai-toolkit-chunking": "^0.1.0"
   },
   "devDependencies": {

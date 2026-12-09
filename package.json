@@ -17,7 +17,7 @@
     "@qdrant/js-client-rest": "^1.14.1",
     "ubc-genai-toolkit-chunking": "^0.1.0",
     "ubc-genai-toolkit-core": "^0.1.0",
-    "ubc-genai-toolkit-embeddings": "^0.1.0",
+    "ubc-genai-toolkit-embeddings": "^0.1.2",
     "uuid": "^9.0.0"
   },
   "devDependencies": {
