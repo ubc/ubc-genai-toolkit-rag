@@ -206,8 +206,9 @@ export class QdrantProvider implements RAGProviderInterface {
 
 		// 2. Search Qdrant
 		try {
-			const searchResult = await this.client.search(this.config.collectionName, {
-				vector: queryVector,
+			// `query` replaces `search`, which @qdrant/js-client-rest removed in 1.19 (needs Qdrant server >= 1.10).
+			const { points: searchResult } = await this.client.query(this.config.collectionName, {
+				query: queryVector,
 				limit: options.limit ?? 5, // Use provided limit or default
 				score_threshold: options.scoreThreshold, // Use provided threshold if any
 				filter: options.filter, // Allow Qdrant filters to be provided

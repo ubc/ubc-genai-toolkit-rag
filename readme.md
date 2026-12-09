@@ -179,3 +179,19 @@ await findSimilarDocuments(ragModule, 'Tell me about UBC');
 ## Error Handling
 
 The module uses the common error types from `ubc-genai-toolkit-core`.
+
+## Upgrading to 0.1.9
+
+-   **Embeddings:** requires `ubc-genai-toolkit-embeddings` 0.1.2 or later, which updates fastembed. Older fastembed versions can no longer download models, because their download location now returns HTTP 403. Models now download from Hugging Face. The default `BGESmallENV15` model produces the same vectors as before. If you embed with `AllMiniLML6V2` or `MLE5Large` and already have an index, read the embeddings README's upgrade section (`legacyClsPooling`) before upgrading.
+-   **Qdrant:** retrieval uses Qdrant's `query` API (since 0.1.8), so the Qdrant **server** must be 1.10 or later. Earlier versions of this package call `search()`, which `@qdrant/js-client-rest` 1.19 and later removed. Upgrade to 0.1.8 or later before refreshing your lockfile.
+
+## Running the tests
+
+The integration tests run against a real Qdrant server and are skipped unless `RAG_TEST_QDRANT_URL` is set:
+
+```bash
+docker run -d --name rag-test-qdrant -p 127.0.0.1:16333:6333 qdrant/qdrant
+RAG_TEST_QDRANT_URL=http://127.0.0.1:16333 npm test
+```
+
+The first run downloads the BGE-small embedding model from Hugging Face into `test/.model-cache`.

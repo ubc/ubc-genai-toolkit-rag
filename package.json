@@ -10,7 +10,8 @@
   "scripts": {
     "build": "tsc -b",
     "clean": "rm -rf dist tsconfig.tsbuildinfo",
-    "prepublishOnly": "npm run clean && npm run build"
+    "prepublishOnly": "npm run clean && npm run build",
+    "test": "vitest run"
   },
   "dependencies": {
     "@qdrant/js-client-rest": "^1.14.1",
@@ -22,7 +23,8 @@
   "devDependencies": {
     "@types/node": "^20.11.24",
     "@types/uuid": "^9.0.0",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "vitest": "^4.1.12"
   },
   "publishConfig": {
     "access": "public"
