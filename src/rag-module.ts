@@ -9,6 +9,7 @@ import {
 	RAGProviderInterface,
 } from './types';
 import { QdrantProvider } from './providers/qdrant-provider';
+import { gateDebugLogs, redactSecrets } from './log-utils';
 
 export class RAGModule implements RAGModuleInterface {
 	private config: RAGConfig;
@@ -22,9 +23,11 @@ export class RAGModule implements RAGModuleInterface {
 	// Private constructor to enforce initialization via static create method
 	private constructor(config: RAGConfig) {
 		this.config = this.validateAndBuildConfig(config);
-		this.logger = config.logger ?? new ConsoleLogger('RAGModule');
+		// Debug-level messages (which can include query text, metadata and filters)
+		// are only passed on to the logger when `debug` is enabled.
+		this.logger = gateDebugLogs(config.logger ?? new ConsoleLogger('RAGModule'), this.config.debug === true);
 		if (this.config.debug) {
-			this.logger.debug('RAGModule configuration:', this.config);
+			this.logger.debug('RAGModule configuration:', redactSecrets(this.config));
 		}
 	}
 
@@ -210,6 +213,7 @@ export class RAGModule implements RAGModuleInterface {
 	 */
 	async deleteDocumentsByMetadata(filter: Record<string, any>): Promise<void> {
 		this.ensureInitialized();
+		this.checkFilterNotEmpty('deleteDocumentsByMetadata', filter);
 		this.logger.debug('Deleting documents by metadata filter:', { filter });
 		return this.ragProvider.deleteDocumentsByMetadata(filter);
 	}
@@ -219,8 +223,18 @@ export class RAGModule implements RAGModuleInterface {
 	 */
 	async getDocumentsByMetadata(filter: Record<string, any>): Promise<any[]> {
 		this.ensureInitialized();
+		this.checkFilterNotEmpty('getDocumentsByMetadata', filter);
 		this.logger.debug('Getting documents by metadata filter:', { filter });
 		return this.ragProvider.getDocumentsByMetadata(filter);
+	}
+
+	/**
+	 * With `strictFilters` enabled, refuses a missing or empty metadata filter.
+	 */
+	private checkFilterNotEmpty(method: string, filter: Record<string, any>): void {
+		if (this.config.strictFilters && (!filter || Object.keys(filter).length === 0)) {
+			throw new Error(`${method} requires at least one filter field when strictFilters is enabled.`);
+		}
 	}
 
 	/**

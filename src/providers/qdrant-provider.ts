@@ -10,8 +10,40 @@ import {
 	RetrievalOptions,
 } from '../types';
 import { randomUUID } from 'crypto';
+import { gateDebugLogs } from '../log-utils';
 
 const BATCH_SIZE = 50;
+
+function describeValue(value: unknown): string {
+	if (value === null) return 'null';
+	if (Array.isArray(value)) return 'an array';
+	if (typeof value === 'number') return 'a non-integer number';
+	if (value === undefined) return 'undefined';
+	return typeof value === 'object' ? 'an object' : `a ${typeof value}`;
+}
+
+/**
+ * Converts a simple `{ field: value }` metadata filter into Qdrant `match`
+ * conditions (all must match). Qdrant's `match` accepts keyword, integer and
+ * boolean values, so anything else is refused here with a clear message.
+ */
+export function toMatchConditions(filter: Record<string, any>): QdrantSchemas['FieldCondition'][] {
+	if (filter === null || typeof filter !== 'object' || Array.isArray(filter)) {
+		throw new Error('Metadata filter must be an object mapping field names to values.');
+	}
+	return Object.entries(filter).map(([key, value]) => {
+		const valid =
+			typeof value === 'string' ||
+			typeof value === 'boolean' ||
+			(typeof value === 'number' && Number.isInteger(value));
+		if (!valid) {
+			throw new Error(
+				`Metadata filter value for '${key}' must be a string, integer or boolean, but got ${describeValue(value)}.`
+			);
+		}
+		return { key, match: { value } };
+	});
+}
 
 export class QdrantProvider implements RAGProviderInterface {
 	private client: QdrantClient;
@@ -32,7 +64,7 @@ export class QdrantProvider implements RAGProviderInterface {
 	) {
 		this.config = config;
 		this.embeddings = embeddingsModule;
-		this.logger = logger;
+		this.logger = gateDebugLogs(logger, debug);
 		this.isDebug = debug;
 		this.chunkingModule = chunkingModule;
 		this.customChunker = customChunker;
@@ -242,6 +274,7 @@ export class QdrantProvider implements RAGProviderInterface {
 
 	async getDocumentsByMetadata(filter: Record<string, any>): Promise<any[]> {
 		this.logger.debug('Getting all documents by metadata filter:', { filter });
+		const conditions = toMatchConditions(filter);
 
 		const allPoints: QdrantSchemas['Record'][] = [];
 		let nextPageOffset: QdrantSchemas['ScrollRequest']['offset'] | null | undefined = undefined;
@@ -249,12 +282,7 @@ export class QdrantProvider implements RAGProviderInterface {
 		try {
 			do {
 				const response = await this.client.scroll(this.config.collectionName, {
-					filter: {
-						must: Object.entries(filter).map(([key, value]) => ({
-							key: key,
-							match: { value: value },
-						})),
-					},
+					filter: { must: conditions },
 					limit: 250, // Sensible page size
 					offset: nextPageOffset,
 					with_payload: true,
@@ -306,28 +334,14 @@ export class QdrantProvider implements RAGProviderInterface {
 			this.logger.warn('No filter provided for deletion by metadata.');
 			return;
 		}
-		this.logger.info(`Attempting to delete documents matching filter from collection '${this.config.collectionName}':`, { filter });
-
 		// Convert simple key-value filter to Qdrant filter structure
 		// This assumes a logical AND ('must') for all conditions
-		const conditions: QdrantSchemas['Condition'][] = Object.entries(filter).map(
-			([key, value]) => ({
-				key: key,
-				match: {
-					// Qdrant 'match' works for keyword, integer, bool.
-					// Might need refinement for text matching or other types.
-					value: value,
-				},
-			})
-		);
+		const conditions = toMatchConditions(filter);
+		this.logger.info(`Attempting to delete documents matching filter from collection '${this.config.collectionName}':`, { filter });
 
-		// Create the filter object, using type assertion to bypass strict check
-		const qdrantFilter = {
-			must: conditions,
-		} as any as QdrantSchemas['Filter']; // Assert type
+		const qdrantFilter: QdrantSchemas['Filter'] = { must: conditions };
 
 		try {
-			// Pass the asserted filter object
 			await this.client.delete(this.config.collectionName, {
 				filter: qdrantFilter,
 				wait: true,

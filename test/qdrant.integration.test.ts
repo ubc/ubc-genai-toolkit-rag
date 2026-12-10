@@ -83,6 +83,17 @@ describe.skipIf(!QDRANT_URL)('RAGModule with Qdrant and fastembed', () => {
 		expect(results.every((r) => r.metadata?.course === 'MATH 100')).toBe(true);
 	});
 
+	it('returns every chunk for an empty metadata filter and refuses unsupported values', async () => {
+		const all = await rag.getDocumentsByMetadata({});
+		const sources = new Set(all.map((d) => d.metadata?.source));
+		expect(sources).toEqual(new Set(['canvas', 'library', 'cafeteria']));
+		await expect(rag.getDocumentsByMetadata({ course: undefined })).rejects.toThrow(/Metadata filter value for 'course'/);
+		await expect(rag.deleteDocumentsByMetadata({ course: { any: ['CPSC 110'] } })).rejects.toThrow(
+			/Metadata filter value for 'course'/
+		);
+		expect(await rag.getDocumentsByMetadata({})).toHaveLength(all.length);
+	});
+
 	it('finds and deletes documents by metadata', async () => {
 		const before = await rag.getDocumentsByMetadata({ source: 'library' });
 		expect(before.length).toBeGreaterThan(0);

@@ -176,6 +176,21 @@ await addDocument(ragModule);
 await findSimilarDocuments(ragModule, 'Tell me about UBC');
 ```
 
+### Finding and Deleting Documents by Metadata
+
+`getDocumentsByMetadata` and `deleteDocumentsByMetadata` take a simple filter that maps payload fields to values. A chunk matches when every field matches. Values must be strings, integers or booleans; anything else (for example `undefined`, `null`, objects or arrays) throws an error before Qdrant is called.
+
+```typescript
+const chunks = await ragModule.getDocumentsByMetadata({ courseId: 'CPSC 110', week: 3 });
+await ragModule.deleteDocumentsByMetadata({ sourceId: 'ubc-facts.txt' });
+```
+
+By default an empty filter (`{}`) makes `getDocumentsByMetadata` return every chunk in the collection and makes `deleteDocumentsByMetadata` do nothing. Set `strictFilters: true` in the `RAGConfig` to make both methods throw on an empty filter instead.
+
+### Logging
+
+With `debug: false` (the default), the module does not pass debug-level messages (which include the start of query text, document metadata and filters) to the logger. Info, warning and error messages are logged as before. With `debug: true`, the module also logs its configuration at startup, with API keys and other secret-looking values replaced by `[REDACTED]`.
+
 ## Error Handling
 
 The module uses the common error types from `ubc-genai-toolkit-core`.

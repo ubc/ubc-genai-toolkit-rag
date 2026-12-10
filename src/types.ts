@@ -48,12 +48,23 @@ export interface RAGConfig {
 	chunkingConfig?: ChunkingConfig | ((content: string) => string[]);
 	/** Optional logger instance conforming to LoggerInterface. */
 	logger?: LoggerInterface;
-	/** Enable debug logging. Defaults to false. */
+	/**
+	 * Enable debug logging. Defaults to false. When false, debug-level messages
+	 * (including the start of query text, document metadata and filters) are not
+	 * passed to the logger; info, warn and error messages are unaffected.
+	 */
 	debug?: boolean;
 	/** Default number of context chunks to retrieve. Defaults to 5. */
 	defaultRetrievalLimit?: number;
 	/** Default minimum score threshold for retrieved chunks. Optional. */
 	defaultScoreThreshold?: number;
+	/**
+	 * When true, `getDocumentsByMetadata` and `deleteDocumentsByMetadata` throw if the
+	 * filter is missing or has no fields. When false (the default), an empty filter makes
+	 * `getDocumentsByMetadata` return every stored chunk and `deleteDocumentsByMetadata`
+	 * do nothing.
+	 */
+	strictFilters?: boolean;
 }
 
 /**
@@ -115,7 +126,9 @@ export interface RAGProviderInterface {
 	deleteDocumentsByMetadata(filter: Record<string, any>): Promise<void>;
 	/**
 	 * Retrieves all documents (points) from the vector store that match the provided metadata filter.
-	 * @param filter A metadata filter object.
+	 * @param filter A metadata filter object mapping field names to string, integer or
+	 *               boolean values (all must match). An empty object matches every document
+	 *               unless `strictFilters` is enabled.
 	 * @returns A promise resolving to an array of the full retrieved points.
 	 */
 	getDocumentsByMetadata(filter: Record<string, any>): Promise<any[]>;
@@ -158,7 +171,9 @@ export interface RAGModuleInterface {
 	deleteDocumentsByMetadata(filter: Record<string, any>): Promise<void>;
 	/**
 	 * Retrieves all documents (points) from the vector store that match the provided metadata filter.
-	 * @param filter A metadata filter object.
+	 * @param filter A metadata filter object mapping field names to string, integer or
+	 *               boolean values (all must match). An empty object matches every document
+	 *               unless `strictFilters` is enabled.
 	 * @returns A promise resolving to an array of the full retrieved points.
 	 */
 	getDocumentsByMetadata(filter: Record<string, any>): Promise<any[]>;
