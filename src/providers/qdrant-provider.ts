@@ -9,7 +9,7 @@ import {
 	RetrievedChunk,
 	RetrievalOptions,
 } from '../types';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 
 const BATCH_SIZE = 50;
 
@@ -109,7 +109,7 @@ export class QdrantProvider implements RAGProviderInterface {
 			const doc = {
 				content: content,
 				metadata: {
-					sourceId: metadata.sourceId || uuidv4(), // Use provided sourceId or generate a new one
+					sourceId: metadata.sourceId || randomUUID(), // Use provided sourceId or generate a new one
 					...metadata,
 				},
 			};
@@ -147,7 +147,7 @@ export class QdrantProvider implements RAGProviderInterface {
 				this.logger.warn(`Skipping chunk ${i} as it failed to produce an embedding.`);
 				continue;
 			}
-			const chunkId = uuidv4();
+			const chunkId = randomUUID();
 			addedChunkIds.push(chunkId);
 
 			let payload: Record<string, any>;

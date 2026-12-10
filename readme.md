@@ -180,6 +180,17 @@ await findSimilarDocuments(ragModule, 'Tell me about UBC');
 
 The module uses the common error types from `ubc-genai-toolkit-core`.
 
+## Upgrading to 0.2.0
+
+There are no API changes. The update is to dependencies:
+
+-   **Embeddings:** uses `ubc-genai-toolkit-embeddings` 0.2.1 (fastembed 3 and `ubc-genai-toolkit-llm` 0.7.3).
+    -   If you embed locally with `AllMiniLML6V2` or `MLE5Large` and already have a collection, set `legacyClsPooling: true` in `embeddingsConfig.fastembedConfig` until you re-index. The default BGE model is unaffected.
+    -   If you embed through the `ubc-llm-sandbox` provider, set `embeddingModel` to a model the sandbox gateway approves (currently `qwen3-embedding-0.6b`).
+-   **Chunking:** uses `ubc-genai-toolkit-chunking` 0.1.1. Chunk output is unchanged. It requires Node 20 or later.
+-   **Qdrant client:** `@qdrant/js-client-rest` is held at 1.18.x. The Qdrant server must still be 1.10 or later.
+-   Point IDs are now generated with Node's built-in `crypto.randomUUID()`. They are still random version 4 UUIDs.
+
 ## Upgrading to 0.1.9
 
 -   **Embeddings:** requires `ubc-genai-toolkit-embeddings` 0.1.2 or later, which updates fastembed. Older fastembed versions can no longer download models, because their download location now returns HTTP 403. Models now download from Hugging Face. The default `BGESmallENV15` model produces the same vectors as before. If you embed with `AllMiniLML6V2` or `MLE5Large` and already have an index, read the embeddings README's upgrade section (`legacyClsPooling`) before upgrading.

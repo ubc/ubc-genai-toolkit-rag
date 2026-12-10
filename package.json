@@ -14,15 +14,13 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@qdrant/js-client-rest": "^1.14.1",
-    "ubc-genai-toolkit-chunking": "^0.1.0",
+    "@qdrant/js-client-rest": "~1.18.0",
+    "ubc-genai-toolkit-chunking": "^0.1.1",
     "ubc-genai-toolkit-core": "^0.1.0",
-    "ubc-genai-toolkit-embeddings": "^0.2.1",
-    "uuid": "^9.0.0"
+    "ubc-genai-toolkit-embeddings": "^0.2.1"
   },
   "devDependencies": {
     "@types/node": "^20.11.24",
-    "@types/uuid": "^9.0.0",
     "typescript": "^5.3.3",
     "vitest": "^4.1.12"
   },
