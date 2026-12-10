@@ -12,6 +12,14 @@ The module handles the complexities of connecting to a vector database, creating
 npm install ubc-genai-toolkit-rag ubc-genai-toolkit-core ubc-genai-toolkit-embeddings ubc-genai-toolkit-chunking
 ```
 
+To embed locally with the `fastembed` provider, install fastembed as well:
+
+```bash
+npm install fastembed
+```
+
+fastembed is optional: apps that embed through `ubc-genai-toolkit-llm` don't need it.
+
 ## Core Concepts
 
 -   **`RAGModule`**: The main class and entry point for interacting with a vector store.
@@ -194,6 +202,14 @@ With `debug: false` (the default), the module does not pass debug-level messages
 ## Error Handling
 
 The module uses the common error types from `ubc-genai-toolkit-core`.
+
+## Upgrading to 0.3.0
+
+There are no API changes. The module now uses `ubc-genai-toolkit-embeddings` 0.3.0, which no longer installs fastembed:
+
+-   If you embed through `ubc-genai-toolkit-llm` (for example OpenAI, Ollama or `ubc-llm-sandbox`), there is nothing to do. fastembed and its native ONNX runtime are no longer installed.
+-   If you use the `fastembed` provider, add fastembed to your app with `npm install fastembed`. Without it, `RAGModule.create` fails with a message saying so.
+-   If you import `FastEmbedModel`, import it from `ubc-genai-toolkit-embeddings` rather than from fastembed.
 
 ## Upgrading to 0.2.0
 
